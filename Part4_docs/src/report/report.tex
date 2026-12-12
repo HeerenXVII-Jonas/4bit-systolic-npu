@@ -4,7 +4,7 @@
 % (or upload this folder to Overleaf). acl.sty and acl_natbib.bst are the official
 % ACL style files (https://github.com/acl-org/acl-style-files).
 %
-% Status: Sections 2 (Quantization-Aware Training), 5 (FPGA Mapping), 6 (Differential Video-Frame
+% Status: Sections 1 (Introduction), 2 (Quantization-Aware Training), 5 (FPGA Mapping), 6 (Differential Video-Frame
 % Processing), 7.1 (Alpha 1), and 7.3 to 7.6 (Alphas 3 to 6) are written.
 % Every other section is a heading with a \pending marker for its author.
 \documentclass[11pt]{article}
@@ -46,7 +46,18 @@
 % =====================================================================
 \section{Introduction}
 \label{sec:intro}
-\pending
+Most of the work in a convolutional network such as VGG16~\citep{simonyan2015vgg} is
+multiply-accumulate operations, which a systolic array~\citep{kung1982systolic} performs in parallel by
+passing data between neighboring processing elements. In this project we train a 4-bit VGG16 for
+CIFAR-10 and run one of its convolution layers on an $8\times8$ weight-stationary systolic array that we
+design in Verilog.
+
+Section~\ref{sec:qat} describes the quantization-aware training and how one layer is narrowed to 8 input
+and 8 output channels so that it fits the array. Sections~\ref{sec:hw} and~\ref{sec:verif} describe the
+hardware and how we check it against the trained model, and Section~\ref{sec:fpga} maps it to a
+Cyclone IV FPGA. Section~\ref{sec:part2} extends the design to process video frames as differences from
+a reference frame, and Section~\ref{sec:alpha} presents six further improvements, from pipelining to a
+reconfigurable dataflow.
 
 % =====================================================================
 \section{Quantization-Aware Training}
@@ -416,9 +427,6 @@ activation storage, which wins for a large spatial map with few channels.
 \label{sec:conclusion}
 \pending
 
-% The two entries in custom.bib are the references of the poster. Replace \nocite{*}
-% with \citep / \citet in the text once the introduction is written.
-\nocite{*}
 \bibliography{custom}
 
 \end{document}
