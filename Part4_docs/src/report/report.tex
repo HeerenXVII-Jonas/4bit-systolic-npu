@@ -4,8 +4,7 @@
 % (or upload this folder to Overleaf). acl.sty and acl_natbib.bst are the official
 % ACL style files (https://github.com/acl-org/acl-style-files).
 %
-% Status: every section is written except the Abstract and Section 8 (Conclusion), which still carry
-% a \pending marker for their authors.
+% Status: every section is written.
 \documentclass[11pt]{article}
 
 % [review] anonymous, [preprint] names + page numbers, [final] names, no page numbers
@@ -39,7 +38,15 @@
 
 % =====================================================================
 \begin{abstract}
-\pending
+We train a 4-bit VGG16 for CIFAR-10 and run one of its convolution layers on an $8\times8$
+weight-stationary systolic array that we design in Verilog. With 4-bit weights, unsigned 4-bit
+activations and one layer narrowed to 8 input and 8 output channels to fit the array, the model reaches
+92.15\% test accuracy. In simulation every partial sum and output of that layer matches the trained
+model, and on a Cyclone IV FPGA the design runs at 127.57\,MHz (16.33 GOPs/s). We extend it to process
+video frames as differences from a reference frame, which needs 1.55$\times$ fewer cycles, and add six
+improvements: pipelining raises Fmax to 192.83\,MHz, sparsity-aware hardware and training make the layer
+2.70$\times$ faster than the vanilla design, and further work adds channel tiling, compressed activation
+memory and a reconfigurable weight- and output-stationary array.
 \end{abstract}
 
 % =====================================================================
@@ -489,7 +496,15 @@ activation storage, which wins for a large spatial map with few channels.
 % =====================================================================
 \section{Conclusion}
 \label{sec:conclusion}
-\pending
+We built a complete path from training to hardware: a 4-bit VGG16 that keeps 92.15\% accuracy with one
+8-channel layer, an $8\times8$ systolic array that reproduces that layer bit-exactly, and an FPGA mapping
+at 127.57\,MHz. Because the integer model, the test files and the RTL agree exactly, every later change
+was checked the same way, and all of them stayed bit-exact. Pipelining raised the clock by half,
+differential processing cut the cycles for video frames by 1.55$\times$, and skipping zero activations,
+helped by sparsity-aware training, made the layer 2.70$\times$ faster for about one point of accuracy.
+The main limits are that only one layer runs on the array in the vanilla design, the Alpha 2 hardware
+is not synthesized, and the hardware results come from simulating a few test images. Running the whole
+network with the tiling of Alpha 4, and measuring power on the board, are the natural next steps.
 
 \bibliography{custom}
 
