@@ -4,9 +4,8 @@
 % (or upload this folder to Overleaf). acl.sty and acl_natbib.bst are the official
 % ACL style files (https://github.com/acl-org/acl-style-files).
 %
-% Status: Sections 1 (Introduction), 2 (Quantization-Aware Training), 5 (FPGA Mapping), 6 (Differential Video-Frame
-% Processing), 7.1 (Alpha 1), and 7.3 to 7.6 (Alphas 3 to 6) are written.
-% Every other section is a heading with a \pending marker for its author.
+% Status: every section is written except the Abstract and Section 8 (Conclusion), which still carry
+% a \pending marker for their authors.
 \documentclass[11pt]{article}
 
 % [review] anonymous, [preprint] names + page numbers, [final] names, no page numbers
@@ -130,15 +129,42 @@ integer model writes the test vectors for the RTL (Section~\ref{sec:verif}).
 \label{sec:hw}
 % Part 1, Steps 2 and 3.
 \subsection{Core and Corelet}
-\pending
+\file{core} holds two SRAMs and \file{corelet}. The activation and weight SRAM (XMEM, $2048\times32$
+bits) is the L1 scratchpad for both operands, and the psum SRAM (PMEM, $2048\times128$ bits) stores one
+16-bit partial sum per array column. \file{corelet} is the part mapped to the FPGA. It contains the L0
+FIFO (one FIFO per array row), the $8\times8$ MAC array, the output FIFO (one FIFO per column) and the
+special function unit (SFU). Weights also enter from the west through L0, so there is no IFIFO. Each
+MAC tile multiplies a signed 4-bit weight held in its register by an unsigned 4-bit activation and adds
+the 16-bit psum from the tile above; the psums leave the bottom row into the output FIFO.
+
+The SFU has one lane per column. While \texttt{acc} is high it adds the PMEM read data into a 16-bit
+accumulator; the first cycle of a burst loads instead of adds, so no reset is needed between outputs
+(a reset would also clear the stationary weights). Its output is ReLU of the accumulator unless
+\texttt{relu\_off} is set. A write-back mux selects either the output FIFO or the SFU as the PMEM write
+data. The 34-bit instruction word of the course template is kept, and two bits are added for these
+two selects; with both at 0 the template behaviour is unchanged.
+
 \subsection{Control Sequence}
-\pending
+The testbench acts as the controller and drives the instruction word every cycle. For each of the 9
+kernel positions $kij$ it (1) writes the activations (once) and the 8 weight words into XMEM,
+(2) moves the weights through L0 into the PE registers, (3) moves the 36 padded input vectors into L0,
+(4) streams them through the array, and (5) moves the 36 psums from the output FIFO into PMEM at
+address $36\,kij + nij$. After all 9 positions it (6) accumulates the 9 psums of each of the 16 output
+pixels in the SFU and stores the sum back, and (7) applies ReLU and stores the result back to PMEM.
 
 % =====================================================================
 \section{Verification}
 \label{sec:verif}
 % Part 1, Step 4.
-\pending
+The integer model of Section~\ref{sec:qat} writes the stimulus and expected-output files for test
+image 0: the padded $6\times6\times8$ input (36 words), 9 weight files of 8 words, the 324 psums before
+accumulation and the 16 outputs after ReLU. The testbench checks three points: the 324 psum words in
+PMEM after stage 5, the 16 SFU outputs during stage 6, and the 16 ReLU outputs read back from PMEM after
+stage 7. Each is compared both with \file{psum.txt}/\file{out.txt} and with a reference model inside the
+testbench that recomputes the convolution from the input files, so a wrong stimulus file is told apart
+from a wrong RTL. All 324 psums and all 16 outputs match, with zero errors, and the whole layer takes
+2,078 simulated cycles. The checker was also exercised with random activations and weights (including
+$-8$) and with each of the three forms of the expected file.
 
 % =====================================================================
 \section{FPGA Mapping}
@@ -286,7 +312,45 @@ the read mux of the L0 FIFO.
 
 \subsection{Alpha 2: Sparsity-Aware Acceleration}
 \label{sec:alpha2}
-\pending
+% Numbers: Part3_Alphas/alpha2 (README, core_tb.v output).
+
+\paragraph{Idea.}
+The squeezed layer follows a ReLU and its $4\times4$ map is padded to $6\times6$, so 84.8\% of the
+20,736 MAC operations have a zero activation or weight, and 20 of the 36 input vectors are all zero.
+Alpha 2 uses this at two levels, each an RTL parameter that defaults to the vanilla design. (1)
+\emph{Zero-vector skipping} in \file{corelet}: at $kij=0$ a 32-bit comparator keeps all-zero vectors out
+of L0 and records a non-zero bitmap in hardware; for every $kij$ only the 16 non-zero vectors are read,
+executed and written to PMEM, and the SFU skips the matching taps. (2) \emph{PE zero-gating} in every
+MAC tile: when an operand is zero, the activation input of the multiplier is isolated, the product
+register is not clocked and the adder is bypassed. Only the activation is gated: gating the stationary
+weight would make it toggle, raising weight-input transitions from 2,330 to 6,720.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & Vanilla & A2 & A1+A2 \\
+\midrule
+Active MACs & 20,736 & 3,142 & 3,142 \\
+SRAM accesses & 792 & 408 & 408 \\
+MAC output toggles & 77,764 & 45,740 & 45,740 \\
+Cycles & 2,078 & 1,515 & 1,451 \\
+Latency ($\mu$s) & 16.29 & 11.88 & 7.52 \\
+\bottomrule
+\end{tabular}
+\caption{Alpha 2 on \texttt{features[27]}, test image 0. A1+A2 also fuses ReLU into the accumulation
+store-back. Latency uses the Fmax of Table~\ref{tab:alpha1}.}
+\label{tab:alpha2}
+\end{table}
+
+\paragraph{Result.}
+All 144 computed psums, the 180 skipped psums (verified zero) and the 16 outputs match
+(Table~\ref{tab:alpha2}). Active MACs fall by 84.8\%, on-chip SRAM accesses by 48.5\% and cycles by
+27\% (30\% with Alpha 1); with the Alpha 1 clock the layer takes 7.52\,$\mu$s, 2.17$\times$ faster
+than vanilla. Power is inferred from toggle counts in simulation. The Alpha 2 \file{corelet} has not
+been synthesized, so the latency assumes the comparator and gating logic do not lower the Alpha 1
+Fmax. The gain depends on how many whole vectors are zero, which motivates Alpha 3.
 
 \subsection{Alpha 3: Sparsity-Aware Training}
 \label{sec:alpha3}
