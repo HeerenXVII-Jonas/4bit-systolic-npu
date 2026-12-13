@@ -4,38 +4,36 @@ Run from anywhere:
 
     python Part4_docs/src/report/figs/qat_finetune.py
 
-Reads the training log saved in software/VGGNet_Squeezed_8x8.ipynb (section 3, the
-" * Prec X%" line that validate() prints after each epoch) and writes qat_finetune.pdf
-next to this script. Epochs are numbered from 1, as stored in the checkpoint.
+Reads qat_finetune_log.csv (the test accuracy that validate() printed after each epoch,
+extracted from the training log of the development notebook software/VGGNet_Squeezed_8x8.ipynb,
+commit 6d1071a) and writes qat_finetune.pdf next to this script. Epochs are numbered from 1,
+as stored in the checkpoint.
 """
-import json
+import csv
 import os
-import re
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
-NOTEBOOK = os.path.join(ROOT, "software", "VGGNet_Squeezed_8x8.ipynb")
+LOG = os.path.join(HERE, "qat_finetune_log.csv")
 OUT = os.path.join(HERE, "qat_finetune.pdf")
 
 TARGET = 90.0
 EXPECTED_BEST = (78, 92.15)    # value quoted in the report text and Part1_Vanilla/software/README.md
 
 # ---- data -----------------------------------------------------------------------------------
-nb = json.load(open(NOTEBOOK))
-log = "".join("".join(o.get("text", [])) for c in nb["cells"] if c["cell_type"] == "code"
-              for o in c.get("outputs", []))
-acc = [float(x) for x in re.findall(r" \* Prec ([\d.]+)%", log)]
-assert len(acc) > 50, f"training log not found in {NOTEBOOK}"
-epochs = list(range(1, len(acc) + 1))
+with open(LOG) as f:
+    rows = list(csv.DictReader(line for line in f if not line.startswith("#")))
+epochs = [int(r["epoch"]) for r in rows]
+acc = [float(r["test_acc"]) for r in rows]
+assert epochs == list(range(1, len(acc) + 1)), "epochs in the log must be 1, 2, 3, ..."
 best = max(acc)
 best_epoch = epochs[acc.index(best)]
 assert (best_epoch, best) == EXPECTED_BEST, f"log says {best}% at epoch {best_epoch}"
 
-# ---- style (palette of figs/alpha1_figs.py, sized for one ACL column) ------------------------
+# ---- style (palette of Part3_Alphas/alpha1/figs/alpha1_figs.py, sized for one ACL column) ------------------------
 INK, INK2, GRID, BLUE = "#0b0b0b", "#52514e", "#e6e5e0", "#2a78d6"
 plt.rcParams.update({
     "font.family": "serif", "font.serif": ["Times New Roman", "Nimbus Roman", "STIXGeneral", "DejaVu Serif"],

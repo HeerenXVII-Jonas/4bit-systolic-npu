@@ -108,6 +108,8 @@ So the run still reports a result when only the input files are replaced, or whe
 
 We tested this with random activations and weights (weights from -8 to 7) and with a `psum.txt` computed by a separate Python script in each of the three forms: 324 psums, 16 outputs after ReLU and 16 outputs before ReLU. All three were reported as matched.
 
+The generator and a self-checking testbench that needs no input files are in [`tests/`](tests/README.md).
+
 ## Instruction word `inst[35:0]`
 
 Bits 33 to 0 are the ones of the course template. Bits 34 and 35 were added to store SFU results back to PMEM.

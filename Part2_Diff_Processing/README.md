@@ -149,6 +149,8 @@ Each total also contains 16 cycles that belong to none of the three groups (init
 flush cycles). The idle cycles between the two runs are not counted in either run. These numbers
 are the same as in the team's development runs, where the two methods were separate simulations.
 
+The full logs of these runs, and of the Part 1 testbench run on this RTL, are in [`sim/dev/`](sim/dev/README.md).
+
 ## Accuracy
 
 `summary.json` (written by `gen_files.py`) compares each reconstructed Yi with W x Xi computed

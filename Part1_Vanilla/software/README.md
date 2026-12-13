@@ -12,6 +12,8 @@ Project Part 1, Step 1: quantization-aware training of VGG16 on CIFAR-10 with 4-
 | `models/quant_layer.py` | `QuantConv2d` with 4-bit weight and activation quantizers. The activation quantizer clips to [0, 1], so every conv input is an unsigned 4-bit integer (0 to 15) |
 | `models/` (other files) | Unchanged course files that `from models import *` needs |
 | `gen_stimulus.py` | Writes the text files in `../hardware/sim/` from the trained model |
+| `VGGNet_Hardware_Mapping.ipynb` | Trains the plain 4-bit VGG16 from scratch (200 epochs), the starting point of the squeezed model. Its outputs were cleared; the 92.47% is the `best_prec` stored in the `vgg16-4bit-v1` checkpoint |
+| `VGG16_Customized_Cost_Function.ipynb` | The full-precision VGG16 reference (94.03% test accuracy, Table 1 of the report), from the course homework |
 
 ## The squeezed model
 
@@ -41,6 +43,8 @@ Checkpoints are too large for git. They are GitHub Releases of this repository:
 |---|---|---|
 | 4-bit VGG16 with the squeezed layer | `vgg16-squeeze8-v1` | `result/VGG16_quant_squeeze/model_best.pth.tar` |
 | Plain 4-bit VGG16, starting point of the fine-tuning (section 2) | `vgg16-4bit-v1` | `result/VGG16_quant_4bit/model_best.pth.tar` |
+
+The plain 4-bit model (92.47% test accuracy, 200 epochs from scratch) was trained with `VGGNet_Hardware_Mapping.ipynb` in this folder.
 
 ```
 gh release download vgg16-squeeze8-v1 -p "model_best.pth.tar" -D result/VGG16_quant_squeeze/

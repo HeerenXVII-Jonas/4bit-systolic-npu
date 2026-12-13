@@ -7,9 +7,9 @@ Reports and poster of Group 6.
 | `ECE284_Team_Group6_FPGA_Report.pdf` | Done. Project Part 1, Step 5: FPGA mapping of the vanilla `corelet` (1 page) |
 | `ECE284_Team_Group6_Poster.pdf` | Done. Poster as presented |
 | `ECE284_Team_Group6_Progress_Report.pdf` | Done. Progress report as submitted |
-| `ECE284_Team_Group6_Report.pdf` | Not here yet. The draft is `src/report/report.pdf` |
+| `ECE284_Team_Group6_Report.pdf` | Done. Final report (6 pages), built from `src/report/` |
 
-## Final report draft
+## Final report source
 
 `src/report/` holds the LaTeX source of the final report in the ACL template (6 pages maximum).
 
