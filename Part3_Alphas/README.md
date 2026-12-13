@@ -5,7 +5,7 @@ Project Part 1, Step 6: +alpha. One folder per alpha, each with a README (Idea, 
 | Alpha | Folder here | Status |
 |---|---|---|
 | 1: Pipelining | [`alpha1/`](alpha1/README.md) | In place. Hardware only, runs on its own |
-| 2: Sparsity-aware acceleration | `alpha2/` | Not moved yet. Currently in `hardware/` (`hardware/Alpha2-Sparsity.md`) |
+| 2: Sparsity-aware acceleration | [`alpha2/`](alpha2/README.md) | In place. Hardware only (zero-vector skipping + PE zero-gating), runs on its own. Quartus not run yet |
 | 3: Sparsity-aware training | [`alpha3/`](alpha3/README.md) | In place. Software (group-lasso fine-tuning) and hardware (unmodified Alpha 1 + 2 RTL on the Alpha 3 model), runs on its own |
 | 4: Tiling | [`alpha4/`](alpha4/README.md) | In place. Hardware (tiling on the unmodified Part 1 RTL) + software (generator), runs on its own |
 | 5: Compressed activation memory | [`alpha5/`](alpha5/README.md) | In place. Hardware (decompressor + Part 1 corelet reused) + software (generator, group-lasso training), runs on its own |
