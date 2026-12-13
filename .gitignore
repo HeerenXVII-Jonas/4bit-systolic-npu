@@ -51,3 +51,5 @@ Part3_Alphas/alpha3/software/data/
 Part3_Alphas/alpha3/software/result/
 Part3_Alphas/alpha3/hardware/runs/
 /part2/
+.DS_Store
+*.vcd
